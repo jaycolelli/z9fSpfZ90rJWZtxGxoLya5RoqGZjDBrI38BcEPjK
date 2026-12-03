@@ -19,13 +19,16 @@ window.TRAINING_CONFIG = {
   showSampleBadge: true,
   badgeText: "Sample pricing, to be confirmed",
   currency: "$",
+  /* hours = training hours per person; seats = max people in a group.
+     The slide works out $/hour (individual) and $/person-hour (group = price / (hours x seats))
+     and shows "Save X%" vs. buying the same time at the Good-tier rate. */
   groupSizeNote: "Group prices cover one session for up to the number of people shown.",
   tiers: [
     {
       key: "good", label: "Good", name: "Quick Start",
       tagline: "Get each person up and running",
-      individual: { price: 195, unit: "per person", detail: "90-minute 1-on-1 session" },
-      group:      { price: 595, unit: "per group, up to 6 people", detail: "2-hour group session" },
+      individual: { price: 195, hours: 1.5, unit: "per person", detail: "90-minute 1-on-1 session" },
+      group:      { price: 595, hours: 2, seats: 6, unit: "per group, up to 6 people", detail: "2-hour group session" },
       includes: [
         "Install Grok Bot on desktop and phone",
         "Connect only the accounts that person needs",
@@ -36,8 +39,8 @@ window.TRAINING_CONFIG = {
     {
       key: "better", label: "Better", name: "Hands-On Workshop",
       tagline: "Learn by doing, with the team's real work",
-      individual: { price: 395, unit: "per person", detail: "Two 1-on-1 sessions: kickoff + 1-week check-in" },
-      group:      { price: 1450, unit: "per group, up to 12 people", detail: "Half-day workshop + 1-hour follow-up Q&A" },
+      individual: { price: 345, hours: 3, unit: "per person", detail: "Two 90-minute 1-on-1 sessions: kickoff + 1-week check-in" },
+      group:      { price: 2600, hours: 5, seats: 12, unit: "per group, up to 12 people", detail: "4-hour workshop + 1-hour follow-up Q&A" },
       includes: [
         "Everything in Good",
         "Each person sets up their first bots and routines during training, with Jay coaching",
@@ -48,8 +51,8 @@ window.TRAINING_CONFIG = {
     {
       key: "best", label: "Best", name: "Team Training Program",
       tagline: "Train the whole team, role by role",
-      individual: { price: 750, unit: "per person", detail: "Three role-based coaching sessions + 30 days of Q&A by email" },
-      group:      { price: 3900, unit: "per program, up to 15 people", detail: "Kickoff workshop + role-based sessions + 30 days of follow-up coaching" },
+      individual: { price: 600, hours: 6, unit: "per person", detail: "Three 2-hour role-based coaching sessions + 30 days of Q&A by email" },
+      group:      { price: 5750, hours: 10, seats: 15, unit: "per program, up to 15 people", detail: "4-hr kickoff + 2-hr role session + four 1-hr weekly coaching drop-ins" },
       includes: [
         "Everything in Better",
         "Admin training: how ABC's own admin runs the Teams plan, seats and Privacy Mode",
@@ -227,6 +230,9 @@ ul.shield li::before{content:"🛡";background:none;top:0;width:auto;height:auto
 .pbox .v{font-family:Georgia,serif;font-size:1.75em;font-weight:700;color:var(--char)}
 .pbox .u{font-size:.72em;color:var(--muted)}
 .pbox .d{font-size:.76em;margin-top:4px;color:var(--char2)}
+.pbox .rate{font-size:.72em;margin-top:6px;color:var(--terra2);font-weight:700}
+.pbox .save{display:inline-block;margin-top:5px;font-size:.7em;font-weight:800;background:#E3EBD9;color:#3F5233;border-radius:999px;padding:2px 9px}
+.bestval{margin-left:6px;background:var(--terra);color:#fff;border-radius:999px;padding:2px 9px;letter-spacing:.04em;font-size:.95em}
 .tier ul{margin:0;font-size:.88em}
 .tier ul.clean li{margin:.35em 0}
 .tier .sampletag{position:absolute;top:14px;right:14px;font-size:.62em;font-weight:800;background:#FFF1C9;color:#7A4A00;border:1px solid var(--gold);padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.08em}
@@ -746,6 +752,21 @@ const PLAN = [
  ]}
 ];
 
+/* per-hour math for the training tiers (uses hours/seats from TRAINING_CONFIG) */
+function unitRate(o, kind){ return kind === "group" ? o.price / (o.hours * (o.seats || 1)) : o.price / o.hours; }
+function fmtRate(n){ return CFG.currency + (n >= 100 ? Math.round(n) : n.toFixed(2).replace(/\.00$/, "")); }
+function bestValueTier(){ const ts = CFG.tiers.filter(t => t.individual.hours && t.group.hours); return ts.length > 1 ? ts[ts.length-1] : null; }
+function rateLine(t, kind){
+  const o = t[kind]; if (!o.hours) return "";
+  const base = CFG.tiers[0][kind], r = unitRate(o, kind);
+  const rate = kind === "group" ? `${fmtRate(r)} per person-hour · ${o.hours} hr × ${o.seats} people` : `${fmtRate(r)} per hour · ${o.hours} hr`;
+  let save = "";
+  if (t !== CFG.tiers[0] && base.hours){
+    const pct = Math.floor((1 - r / unitRate(base, kind)) * 100);
+    if (pct > 0) save = `<div class="save" data-save="${t.key}-${kind}">Save ${pct}% vs. Good rate</div>`;
+  }
+  return `<div class="rate" data-rate="${t.key}-${kind}" data-rate-value="${r}">${rate}</div>${save}`;
+}
 function trainingSlide(){
   const badge = CFG.showSampleBadge ? `<span class="sample" id="sampleBadge">⚠ ${esc(CFG.badgeText)}</span>` : "";
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
@@ -754,14 +775,14 @@ function trainingSlide(){
     <div class="tiers">${CFG.tiers.map(t => `
       <div class="tier ${esc(t.key)}">
         ${CFG.showSampleBadge ? `<span class="sampletag">Sample</span>` : ""}
-        <div class="lab">${esc(t.label)}</div><h3>${esc(t.name)}</h3><div class="tg">${esc(t.tagline)}</div>
+        <div class="lab">${esc(t.label)}${t === bestValueTier() ? ` <span class="bestval">★ Best value</span>` : ""}</div><h3>${esc(t.name)}</h3><div class="tg">${esc(t.tagline)}</div>
         <div class="price">
-          <div class="pbox"><div class="k">Individual</div><div class="v">${money(t.individual.price)}</div><div class="u">${esc(t.individual.unit)}</div><div class="d">${esc(t.individual.detail)}</div></div>
-          <div class="pbox"><div class="k">Group</div><div class="v">${money(t.group.price)}</div><div class="u">${esc(t.group.unit)}</div><div class="d">${esc(t.group.detail)}</div></div>
+          <div class="pbox"><div class="k">Individual</div><div class="v">${money(t.individual.price)}</div><div class="u">${esc(t.individual.unit)}</div><div class="d">${esc(t.individual.detail)}</div>${rateLine(t, "individual")}</div>
+          <div class="pbox"><div class="k">Group</div><div class="v">${money(t.group.price)}</div><div class="u">${esc(t.group.unit)}</div><div class="d">${esc(t.group.detail)}</div>${rateLine(t, "group")}</div>
         </div>
         <ul class="clean check">${t.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
       </div>`).join("")}</div>
-    <p class="note">Training only. ABC's people set up and run their own Grok Bot accounts. Grok Bot subscriptions are separate.</p>`;
+    <p class="note">Rates: individual = price ÷ hours; group = price ÷ (hours × people). Savings compare with the Good-tier rate. Training only. ABC's people set up and run their own Grok Bot accounts. Grok Bot subscriptions are separate.</p>`;
 }
 
 function boardSlide(){
