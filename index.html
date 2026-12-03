@@ -408,6 +408,23 @@ window.SECTIONS = [
   guard:["Prices come only from ABC's own price sheet, never from the web or the bot's memory.","Every quote is a draft. A rep checks the numbers and presses Send.","Keep one current price file and tell the bot to use only that file."],
   train:["Point Grok Bot at the right price file and nothing else","Ask for the math every time, and check it","Save a quote-reply bot each rep can reuse"]
 },
+{ id:"salesdecks", icon:"📊", title:"Build Sales Presentations", hook:"Pitch decks, proposals and lookbooks drafted from ABC's own products and photos",
+  pain:["Pitching a builder, HOA or landscaper means building slides from scratch","Proposals take hours of copying product info, photos and tonnage math","Decks go stale when products or prices change"],
+  ideas:[
+    ["Pitch deck drafts","Grok Bot drafts a sales deck for a contractor, builder, HOA or landscaper pitch from ABC's product list and project photos.","df"],
+    ["Slides in the format you use","Get it as an interactive HTML deck, Google Slides or PowerPoint, ready for your team to edit.","f"],
+    ["Project proposals","Job-specific proposals with material recommendations and tonnage math (area × depth, using ABC's own figures).","df"],
+    ["English & Spanish versions","A matching Spanish version of any deck or proposal, checked by a bilingual teammate.","d"],
+    ["Bid / RFP response packets","Pulls together product sheets, quantities, delivery details and company background for commercial bids.","df"],
+    ["Color showcase lookbooks","A photo lookbook of decorative rock colors and sizes (e.g. Desert Gold, Apache Pink, Sedona Red) for designers and homeowners.","f"],
+    ["Trade show & open-house slides","Looping slides and handouts for events at the yard or industry shows.","d"],
+    ["Leave-behind one-pagers & refreshes","One-page summaries to leave after a meeting, and a routine to refresh decks when products or prices change (prices only from ABC's own sheet).","rf"]
+  ],
+  ex:{ say:"Build a 6-slide pitch deck for an HOA in Peoria that's redoing common areas. Use our product list and the project photos in the Marketing folder. Recommend 3 decorative rocks, include a tonnage example for 5,000 sq ft at 2 inches, and make it in PowerPoint. No prices.",
+       get:"Draft deck: “Refreshing Your Common Areas with ABC Sand & Rock” (PowerPoint, 6 slides)\n1. Family-owned since 1974, third generation\n2. Your project: Peoria HOA common areas\n3. Recommended rock: Palomino Gold · Desert Gold · Apache Pink (descriptions from our product list, photos from Marketing folder)\n4. How much you need: 5,000 sq ft × (2 ÷ 12) ft = 833 cu ft ÷ 27 = 30.9 cu yd × [tons per yard from ABC's sheet]\n5. Delivery: up to 24 tons per load; Mon–Fri 6–9, 9–12, 12–4; Sat 6–9, 9–12\n6. Next steps: site visit and quote\n\nSaved as a draft for your review. Nothing has been shared." },
+  guard:["A person reviews every deck before it's shared with a customer.","No invented prices, stats or claims. Prices come only from ABC's own sheet, and claims from ABC's own materials.","Use only photos ABC has permission to share."],
+  train:["Turn the product list and photos into a pitch deck in minutes","Ask for Google Slides, PowerPoint or HTML and edit the result","Set up a refresh routine for when products or prices change"]
+},
 { id:"orders", icon:"📋", title:"Orders", hook:"Every order captured, checked and confirmed",
   pain:["Details get lost between the phone call and the ticket","Missing info (gate code, where to dump) shows up only when the truck arrives","Repeat customers have to explain their site every time"],
   ideas:[
